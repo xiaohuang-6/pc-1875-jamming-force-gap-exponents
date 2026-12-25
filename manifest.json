@@ -1,0 +1,131 @@
+{
+  "problem": "PC-1875",
+  "file_count": 25,
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 7637,
+      "sha256": "c787e814cac8bebc0e45310f4da66663c994bac6cc9962ddbb96b469cac521cc"
+    },
+    {
+      "file": "check_output.txt",
+      "bytes": 2097,
+      "sha256": "0877f001bfba7d98515bfd370106aa635f6af514f9778a00ff1c8aba730488b2"
+    },
+    {
+      "file": "data/conv_check_3.json.gz",
+      "bytes": 4505,
+      "sha256": "1f93ae9b75d684069576c1d945488a92e4c57674b0e6baaef3a9fd673c0cb664"
+    },
+    {
+      "file": "data/fixed_results_0.json.gz",
+      "bytes": 244456,
+      "sha256": "a3236771ef42f6a12e761e92d207a1ae53174495de3d75ffe5a99015d59ef3a7"
+    },
+    {
+      "file": "data/fixed_results_1.json.gz",
+      "bytes": 235917,
+      "sha256": "7d52653ac9772b40436bc2b5c5d9cf9a8b7ca9cd4407b3c5f0f0f47d2bd01ea5"
+    },
+    {
+      "file": "data/fixed_results_2.json.gz",
+      "bytes": 248338,
+      "sha256": "cecb9c5f1633311912da4d64254347d0b533313b2a894bce54d6c4127c9e1ede"
+    },
+    {
+      "file": "data/fixed_results_3.json.gz",
+      "bytes": 254305,
+      "sha256": "7a7b802542496d1044def3d6a68811ec4c9510c65723b489cb00e6c6dd9a36c3"
+    },
+    {
+      "file": "data/fixed_results_4.json.gz",
+      "bytes": 252164,
+      "sha256": "790a6c765b1e484303229162da804a4d8fcd8dc088a30884e70a7c152872e03f"
+    },
+    {
+      "file": "data/fixed_results_5.json.gz",
+      "bytes": 251612,
+      "sha256": "717fb5d66f7caaeda03dc94c24fa1435af56e1ddb1d5ca273c88c1794ba596d3"
+    },
+    {
+      "file": "data/fixed_results_6.json.gz",
+      "bytes": 35992,
+      "sha256": "116354a123cd2710123e81587861d12da40e75a8a4653a4af21e0c5d763a5122"
+    },
+    {
+      "file": "data/fixed_results_7.json.gz",
+      "bytes": 36246,
+      "sha256": "99b240aa3414e8070248a5a73876c92b6bc7054932ede51cc4f2b1006e138aa4"
+    },
+    {
+      "file": "data/fixed_results_8.json.gz",
+      "bytes": 34025,
+      "sha256": "e140a07a1a4a88520424ba088d40be682368bb11ad10d616bbb0a52295358898"
+    },
+    {
+      "file": "data/manifest.json",
+      "bytes": 4843,
+      "sha256": "5c1a12351d99d2dcdb4f6a70610af8a6c569d984494d010892425559766a7029"
+    },
+    {
+      "file": "data/orig_results_0.json.gz",
+      "bytes": 2445872,
+      "sha256": "c5ffb29fe74f19971e1e11a5da09eb65c51663f780bd11ead984aad2b9897b4d"
+    },
+    {
+      "file": "data/orig_results_1.json.gz",
+      "bytes": 2446626,
+      "sha256": "1bb33e5ac9420351b9989c7fb58274f37a12de5dcd7f2678941702ad7e212ffb"
+    },
+    {
+      "file": "data/orig_results_2.json.gz",
+      "bytes": 2445682,
+      "sha256": "f70f93862edbe170e211011b98631bcca9bb7343ccba10a647b1492cbe4d0ccd"
+    },
+    {
+      "file": "data/orig_results_3.json.gz",
+      "bytes": 2445575,
+      "sha256": "5a6488190cfbf057576abf589ecf572c0c3901c1d41f3264a503713ea0ae5c92"
+    },
+    {
+      "file": "data/problem.json.gz",
+      "bytes": 1534,
+      "sha256": "090f498655bb7ad35d4c39a4e41969041d8ab7085c7dfff38ddbe7ca6404de5f"
+    },
+    {
+      "file": "data/solve.cpp.gz",
+      "bytes": 2995,
+      "sha256": "1f6e5161b34848563f0fc1f980a6cc6ede6eb9461bf8fd512b850bade9be04d0"
+    },
+    {
+      "file": "data/solve_fixed.cpp.gz",
+      "bytes": 10554,
+      "sha256": "52801f20b599691488665b8a8051a4572112a722a04d083d1c0e6a5ef2d0b5b5"
+    },
+    {
+      "file": "log.md",
+      "bytes": 3271,
+      "sha256": "722cb09988ceb9a45437bce26aceb75a67955e6edb3a87571e2b2b11e1abf3c6"
+    },
+    {
+      "file": "proof.md",
+      "bytes": 26014,
+      "sha256": "eb88f7612b33be37ea5925ec71ac8acf8e714cbbb8bd3265f36c6836d07c9599"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 62187,
+      "sha256": "16b1e65f40e981e90fc75dedbff0e6de3a8b92fead15e65707a34eb1392578ae"
+    },
+    {
+      "file": "verify.py",
+      "bytes": 22783,
+      "sha256": "d1d6699730b0bb7ac3f11dfc8d2240a37fc0af955abe3477f51a0890ffb39796"
+    },
+    {
+      "file": "verify.sh",
+      "bytes": 67,
+      "sha256": "456b9dad68d0f7122da3eebc2d35e237f81859a890bdb1292f76170adadbca87"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+MANIFEST OK: 17 files, 11396398 gz bytes, 30522755 raw bytes
+MODEL OK: binary 1.4:1 d_mean=1.20000000 polydispersity=0.16666667 sigma_SS=1.0 sigma_SL=1.2 sigma_LL=1.4
+ORIG sh=0: n=128 all_rat=102 grad_fail=0 med_e=4.125e-20 min_R128=1.000000
+ORIG sh=1: n=128 all_rat=101 grad_fail=4 med_e=5.008e-20 min_R128=1.000000
+ORIG sh=2: n=128 all_rat=98 grad_fail=0 med_e=5.334e-20 min_R128=1.000000
+ORIG sh=3: n=128 all_rat=97 grad_fail=0 med_e=5.657e-20 min_R128=1.000000
+ORIG AUDIT OK: 512/512 unjammed (all_rat=398/512, grad_fail=4/512)
+FIXED sh=0 (orig_fast_100): n=128 iso=113 resp=59 max_grad=9.99e-14 max_grel=3.96e-08 max_Q6=0.0669
+FIXED sh=1 (orig_fast_3000): n=128 iso=110 resp=56 max_grad=9.99e-14 max_grel=3.94e-08 max_Q6=0.0751
+FIXED sh=2 (orig_slow_100): n=128 iso=113 resp=60 max_grad=1.00e-13 max_grel=4.11e-08 max_Q6=0.0762
+FIXED sh=3 (orig_slow_3000): n=128 iso=116 resp=62 max_grad=1.00e-13 max_grel=3.98e-08 max_Q6=0.0715
+FIXED sh=4 (anneal_0565_slow): n=128 iso=117 resp=62 max_grad=1.00e-13 max_grel=4.22e-08 max_Q6=0.0766
+FIXED sh=5 (overcomp_072_dec): n=128 iso=121 resp=63 max_grad=1.00e-13 max_grel=4.22e-08 max_Q6=0.0853
+FIXED sh=6 (orig_slow_3000): n=64 iso=27 resp=0 max_grad=1.00e-13 max_grel=3.79e-08 max_Q6=0.0370
+FIXED sh=7 (anneal_0565_slow): n=64 iso=31 resp=0 max_grad=1.00e-13 max_grel=3.87e-08 max_Q6=0.0378
+FIXED sh=8 (overcomp_072_dec): n=64 iso=33 resp=0 max_grad=1.00e-13 max_grel=4.01e-08 max_Q6=0.0330
+CONV_CHECK sh=3: n=8 iso=8 max_grad=9.99e-14 max_Q6=0.0594
+FIXED TOTAL OK: 960/960 converged & isostatic (exact_dNc0=781/960, linear_response=362 configs)
+EXPONENTS OK: gamma=0.36132 theta_ext_z5=0.35574 theta_bmin=-0.22617 theta_resp_ext=0.41037
+TAMPER T1_manifest_sha256_corrupt: REJECTED
+TAMPER T2_fire_grad_unconverged: REJECTED
+TAMPER T3_maxwell_sub_isostatic: REJECTED
+TAMPER T4_force_hist_mismatch: REJECTED
+TAMPER T5_crystallization_q6: REJECTED
+TAMPER T6_response_inv_residual: REJECTED
+TAMPER T7_orig_hardcore_overlap: REJECTED
+TAMPER T8_bracket_inversion: REJECTED
+TAMPER T9_gamma_exponent_mismatch: REJECTED
+ALL CHECKS PASSED: tamper_rejected=9/9
