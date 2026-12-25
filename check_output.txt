@@ -17,6 +17,8 @@ FIXED sh=8 (overcomp_072_dec): n=64 iso=33 resp=0 max_grad=1.00e-13 max_grel=4.0
 CONV_CHECK sh=3: n=8 iso=8 max_grad=9.99e-14 max_Q6=0.0594
 FIXED TOTAL OK: 960/960 converged & isostatic (exact_dNc0=781/960, linear_response=362 configs)
 EXPONENTS OK: gamma=0.36132 theta_ext_z5=0.35574 theta_bmin=-0.22617 theta_resp_ext=0.41037
+PER-SIZE GAMMA OK: N128 Q=15.07(df=5,p=0.0101,ann=0.3142) N256 Q=3.30(df=5,p=0.6544,ann=0.3557) N512 Q=2.51(df=2,p=0.2845,ann=0.3637)
+SIZE-MATCHED GAMMA OK: all6_N128_256 Q=10.15(df=5,p=0.0710) common3_N128_256_512 Q=6.74(df=2,p=0.0344)
 TAMPER T1_manifest_sha256_corrupt: REJECTED
 TAMPER T2_fire_grad_unconverged: REJECTED
 TAMPER T3_maxwell_sub_isostatic: REJECTED
@@ -26,4 +28,5 @@ TAMPER T6_response_inv_residual: REJECTED
 TAMPER T7_orig_hardcore_overlap: REJECTED
 TAMPER T8_bracket_inversion: REJECTED
 TAMPER T9_gamma_exponent_mismatch: REJECTED
-ALL CHECKS PASSED: tamper_rejected=9/9
+TAMPER T10_per_size_gamma_mismatch: REJECTED
+ALL CHECKS PASSED: tamper_rejected=10/10

@@ -28,9 +28,10 @@ Verifies:
      (shards 0-3, every shard & N shifting upward by > +0.025, |t| > 20).
   7. Exact multinomial MLE recomputation of gamma and theta exponents from raw
      0.1-dex histograms (and exact bounded continuous MLE on P_r-filtered
-     response contacts) checked against summary.json, plus Wyart marginal
-     stability checks.
-  8. Nine fail-closed tamper tests perturbing real archive bytes and physics
+     response contacts) checked against summary.json, per-size (N = 128, 256,
+     512) and size-matched protocol homogeneity checks (Cochran's Q and
+     p-values), plus Wyart marginal stability checks.
+  8. Ten fail-closed tamper tests perturbing real archive bytes and physics
      observables in memory and verifying every single one is rejected.
 """
 
@@ -375,6 +376,174 @@ def verify_exponents_and_shifts(orig: Dict[int, dict], fixed: Dict[int, dict], s
     return gamma, theta_ext, theta_bmin, theta_re
 
 
+PROTS_ORDER = (
+    "orig_fast_100",
+    "orig_fast_3000",
+    "orig_slow_100",
+    "orig_slow_3000",
+    "anneal_0565_slow",
+    "overcomp_072_dec",
+)
+
+
+def chi2_sf(x: float, df: int) -> float:
+    a = 0.5 * df
+    z = 0.5 * x
+    if z <= 0.0:
+        return 1.0
+    if z < a + 1.0:
+        ap = a
+        term = 1.0 / a
+        s = term
+        for _ in range(300):
+            ap += 1.0
+            term *= z / ap
+            s += term
+            if abs(term) < abs(s) * 1e-15:
+                break
+        return max(0.0, min(1.0, 1.0 - s * math.exp(-z + a * math.log(z) - math.lgamma(a))))
+    b = z + 1.0 - a
+    c = 1e300
+    d = 1.0 / b
+    h = d
+    for i in range(1, 300):
+        an = -i * (i - a)
+        b += 2.0
+        d = an * d + b
+        if abs(d) < 1e-300:
+            d = 1e-300
+        c = b + an / c
+        if abs(c) < 1e-300:
+            c = 1e-300
+        d = 1.0 / d
+        delv = d * c
+        h *= delv
+        if abs(delv - 1.0) < 1e-15:
+            break
+    return max(0.0, min(1.0, math.exp(-z + a * math.log(z) - math.lgamma(a)) * h))
+
+
+def cochrans_q(vals: Sequence[float], ses: Sequence[float]) -> Tuple[float, float]:
+    ws = [1.0 / (s * s) for s in ses]
+    wsum = sum(ws)
+    wm = sum(w * v for w, v in zip(ws, vals)) / wsum
+    q_val = sum(w * (v - wm) ** 2 for w, v in zip(ws, vals))
+    return q_val, chi2_sf(q_val, len(vals) - 1)
+
+
+def verify_per_size_homogeneity(fixed: Dict[int, dict], summary: dict) -> Tuple[Dict[int, dict], Dict[str, dict]]:
+    by_pn: Dict[Tuple[str, int], List[dict]] = {}
+    for sh in range(9):
+        prot = fixed[sh]["protocol"]
+        for r in fixed[sh]["replicas"]:
+            by_pn.setdefault((prot, r["N"]), []).append(r)
+
+    gap_bins = sorted(range(15, 40), reverse=True)
+    g_edges = [bin_edges_gap(bi) for bi in gap_bins]
+    force_bins = sorted(range(17, 35), reverse=True)
+    f_edges = [bin_edges_force(bi) for bi in force_bins]
+    f_lo, f_hi = 10.0 ** (-2.5), 10.0 ** (-0.7)
+
+    ps_ref = summary["per_size_protocol_exponents"]
+    ph_ref = summary["per_size_homogeneity"]
+    out_n: Dict[int, dict] = {}
+    for N in (128, 256, 512):
+        nk = str(N)
+        ps = [p for p in PROTS_ORDER if (p, N) in by_pn]
+        if ps != ph_ref[nk]["protocols"]:
+            raise ValueError(f"N={N}: protocol list mismatch")
+        g_vals, g_ses = [], []
+        gi_vals, gi_ses = [], []
+        ta_vals, ta_ses = [], []
+        te_vals, te_ses = [], []
+        re05_vals, re05_ses = [], []
+        re10_vals, re10_ses = [], []
+        for p in ps:
+            reps = by_pn[(p, N)]
+            ref = ps_ref[nk][p]
+            g_est = -binned_powerlaw_mle([sum(r["gap_nr_01dex"][bi] for r in reps) for bi in gap_bins], g_edges)
+            if abs(g_est - ref["gamma"]["gamma"]) > 1e-6:
+                raise ValueError(f"N={N} {p}: gamma mismatch {g_est:.8f} vs {ref['gamma']['gamma']:.8f}")
+            g_vals.append(g_est)
+            g_ses.append(ref["gamma"]["boot_se"])
+
+            reps_iso = [r for r in reps if r["delta_nc"] == 0]
+            gi_est = -binned_powerlaw_mle([sum(r["gap_nr_01dex"][bi] for r in reps_iso) for bi in gap_bins], g_edges)
+            if abs(gi_est - ref["gamma_exact_iso"]["gamma"]) > 1e-6:
+                raise ValueError(f"N={N} {p}: exact-iso gamma mismatch")
+            gi_vals.append(gi_est)
+            gi_ses.append(ref["gamma_exact_iso"]["boot_se"])
+
+            ta_est = binned_powerlaw_mle([sum(r["force_nr_all_01dex"][bi] for r in reps) for bi in force_bins], f_edges)
+            if abs(ta_est - ref["theta_all"]["theta"]) > 1e-6:
+                raise ValueError(f"N={N} {p}: theta_all mismatch")
+            ta_vals.append(ta_est)
+            ta_ses.append(ref["theta_all"]["boot_se"])
+
+            te_est = binned_powerlaw_mle([sum(r["force_nr_ext_01dex"][bi] for r in reps) for bi in force_bins], f_edges)
+            if abs(te_est - ref["theta_ext_z5"]["theta"]) > 1e-6:
+                raise ValueError(f"N={N} {p}: theta_ext_z5 mismatch")
+            te_vals.append(te_est)
+            te_ses.append(ref["theta_ext_z5"]["boot_se"])
+
+            if N == 128:
+                for prc, tag, vl, sl in (
+                    (0.05, "pr005", re05_vals, re05_ses),
+                    (0.10, "pr010", re10_vals, re10_ses),
+                ):
+                    xs = [c[0] for r in reps if r["response"] is not None for c in r["response"]["contacts"] if c[2] >= prc]
+                    re_est = continuous_powerlaw_mle(xs, f_lo, f_hi)
+                    rk = f"theta_resp_ext_{tag}"
+                    if abs(re_est - ref[rk]["theta"]) > 1e-6:
+                        raise ValueError(f"N=128 {p}: {rk} mismatch")
+                    vl.append(re_est)
+                    sl.append(ref[rk]["boot_se"])
+
+        checks = [
+            ("gamma", g_vals, g_ses),
+            ("gamma_exact_iso", gi_vals, gi_ses),
+            ("theta_all", ta_vals, ta_ses),
+            ("theta_ext_z5", te_vals, te_ses),
+        ]
+        if N == 128:
+            checks.extend([
+                ("theta_resp_ext_pr005", re05_vals, re05_ses),
+                ("theta_resp_ext_pr010", re10_vals, re10_ses),
+            ])
+        for key, vals, ses in checks:
+            q_val, p_val = cochrans_q(vals, ses)
+            if abs(q_val - ph_ref[nk][key]["Q"]) > 1e-4 or abs(p_val - ph_ref[nk][key]["p_value"]) > 1e-5:
+                raise ValueError(f"N={N} {key}: Cochran Q/p mismatch ({q_val:.6f},{p_val:.6g})")
+        q_g, p_g = cochrans_q(g_vals, g_ses)
+        out_n[N] = {
+            "df": len(ps) - 1,
+            "Q": q_g,
+            "p_value": p_g,
+            "anneal": g_vals[ps.index("anneal_0565_slow")],
+        }
+
+    out_sm: Dict[str, dict] = {}
+    sm_ref = summary["size_matched_pooled_gamma"]
+    for label, ps, ns in (
+        ("all6_N128_256", PROTS_ORDER, (128, 256)),
+        ("common3_N128_256_512", PROTS_ORDER[3:], (128, 256, 512)),
+    ):
+        vals, ses = [], []
+        for p in ps:
+            reps = [r for N in ns for r in by_pn[(p, N)]]
+            g_est = -binned_powerlaw_mle([sum(r["gap_nr_01dex"][bi] for r in reps) for bi in gap_bins], g_edges)
+            ref_p = sm_ref[label]["by_protocol"][p]
+            if abs(g_est - ref_p["gamma"]) > 1e-6:
+                raise ValueError(f"size-matched {label} {p}: gamma mismatch")
+            vals.append(g_est)
+            ses.append(ref_p["boot_se"])
+        q_val, p_val = cochrans_q(vals, ses)
+        if abs(q_val - sm_ref[label]["Q"]) > 1e-4 or abs(p_val - sm_ref[label]["p_value"]) > 1e-5:
+            raise ValueError(f"size-matched {label}: Cochran Q/p mismatch")
+        out_sm[label] = {"df": len(ps) - 1, "Q": q_val, "p_value": p_val}
+    return out_n, out_sm
+
+
 def run_tamper_tests(manifest: dict, orig: Dict[int, dict], fixed: Dict[int, dict], summary: dict) -> int:
     tests = []
 
@@ -440,6 +609,15 @@ def run_tamper_tests(manifest: dict, orig: Dict[int, dict], fixed: Dict[int, dic
     f_bad[8] = s8
     expect_fail("T9_gamma_exponent_mismatch", lambda: verify_exponents_and_shifts(orig, f_bad, summary))
 
+    # T10: Perturbed N=128 anneal_0565_slow gap histogram vs per-size homogeneity summary
+    f_bad2 = {sh: fixed[sh] for sh in range(9)}
+    s4_b = copy.deepcopy(fixed[4])
+    for r in s4_b["replicas"]:
+        if r["N"] == 128:
+            r["gap_nr_01dex"][38] += 50
+    f_bad2[4] = s4_b
+    expect_fail("T10_per_size_gamma_mismatch", lambda: verify_per_size_homogeneity(f_bad2, summary))
+
     for label, status in tests:
         print(f"TAMPER {label}: {status}")
     return len(tests)
@@ -483,6 +661,19 @@ def main() -> int:
     summary = json.loads((ROOT / "summary.json").read_text(encoding="utf-8"))
     gamma, theta_ext, theta_bmin, theta_re = verify_exponents_and_shifts(orig, fixed, summary)
     print(f"EXPONENTS OK: gamma={gamma:.5f} theta_ext_z5={theta_ext:.5f} theta_bmin={theta_bmin:.5f} theta_resp_ext={theta_re:.5f}")
+
+    ps_n, ps_sm = verify_per_size_homogeneity(fixed, summary)
+    print(
+        f"PER-SIZE GAMMA OK: "
+        f"N128 Q={ps_n[128]['Q']:.2f}(df={ps_n[128]['df']},p={ps_n[128]['p_value']:.4f},ann={ps_n[128]['anneal']:.4f}) "
+        f"N256 Q={ps_n[256]['Q']:.2f}(df={ps_n[256]['df']},p={ps_n[256]['p_value']:.4f},ann={ps_n[256]['anneal']:.4f}) "
+        f"N512 Q={ps_n[512]['Q']:.2f}(df={ps_n[512]['df']},p={ps_n[512]['p_value']:.4f},ann={ps_n[512]['anneal']:.4f})"
+    )
+    print(
+        f"SIZE-MATCHED GAMMA OK: "
+        f"all6_N128_256 Q={ps_sm['all6_N128_256']['Q']:.2f}(df={ps_sm['all6_N128_256']['df']},p={ps_sm['all6_N128_256']['p_value']:.4f}) "
+        f"common3_N128_256_512 Q={ps_sm['common3_N128_256_512']['Q']:.2f}(df={ps_sm['common3_N128_256_512']['df']},p={ps_sm['common3_N128_256_512']['p_value']:.4f})"
+    )
 
     n_tamper = run_tamper_tests(manifest, orig, fixed, summary)
     print(f"ALL CHECKS PASSED: tamper_rejected={n_tamper}/{n_tamper}")

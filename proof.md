@@ -1,7 +1,7 @@
 # Technical Audit, Solver Repair, and Multi-Protocol Exponent Report: PC-1875
 
 **Problem:** `PC-1875` — *Protocol independence of force and gap exponents in disordered hard-sphere jamming*  
-**Claim:** Partial result (forensic audit of the shared `fam11` Euler-timeout false-jamming bug, repaired FIRE + downward basin-refinement solver, exact variable-volume rigidity-matrix linear-response separation, finite-size jamming densities, and protocol-comparison MLE estimates of $\gamma$ and $\theta_e$ at $N \in \{128, 256, 512\}$ in $d = 3$). **Does not** settle the open thermodynamic- and large-dimension-limit conjecture.
+**Claim:** Partial result (forensic audit of the shared `fam11` Euler-timeout false-jamming bug, repaired FIRE + downward basin-refinement solver, exact variable-volume rigidity-matrix linear-response separation, finite-size jamming densities, and size-stratified protocol-comparison MLE estimates of $\gamma$ and $\theta_e$ at $N \in \{128, 256, 512\}$ in $d = 3$). **Does not** settle the open thermodynamic- and large-dimension-limit conjecture, and does **not** claim unconditional homogeneity of $\gamma$ across protocols at all finite sizes.
 
 ---
 
@@ -132,18 +132,66 @@ The **`408` weak contacts with $\min(z_i, z_j) \ge 5$ yet $P_r < 0.05$** explain
 ### Conditioning Artifact in `theta_buck`, `theta_bmin`, and `theta_loc(P_r < c)`
 Because the fraction of contacts touching a $z = 4$ particle rises monotonically as $f \to 0$ (from `21.9%` at $f/\langle f \rangle \approx 0.79$ to `~91%` at $f/\langle f \rangle \approx 0.002$), restricting to `buck`, `bmin` (weakest force of a $z=4$ particle), or `P_r < c` yields a *conditional* distribution $P(f \mid \mathrm{loc}) \propto P(f)\,P(\mathrm{loc} \mid f)$ that is **not** a pure power law over $[10^{-2.5}, 10^{-0.7}]$: pooled `theta_buck = -0.0588` (`chi2/dof = 5.44`), `theta_bmin = -0.2262` (`chi2/dof = 12.99`), and `theta_resp_loc` drifts monotonically from `-0.3847` (`P_r < 0.03`) to `-0.0333` (`P_r < 0.20`). By contrast, the *unfiltered* distribution (`theta_all = 0.1182 ± 0.0058`, `chi2/dof = 1.68`) reflects the localized-mode tail $\theta_{\mathrm{all}} = \min(\theta_e, \theta_\ell)$ (cf. Lerner, Düring & Wyart 2013, Charbonneau et al. 2015).
 
-### Protocol Homogeneity Tests Across All 6 Protocols (`df = 5`)
+### Protocol Homogeneity Tests: Size-Stratified (Unconfounded) and Legacy Pooled
 
-| Observable | Weighted Mean ± SE | Spread (max − min) | Cochran's `Q` | `p`-value |
+> **Important correction (Revision 1):** Pooling protocols across *unequal* system-size mixes confounds protocol with $N$: `orig_fast_100`, `orig_fast_3000`, and `orig_slow_100` contain only $N \in \{128, 256\}$, whereas `orig_slow_3000`, `anneal_0565_slow`, and `overcomp_072_dec` also include $N = 512$. Because $\gamma$ increases markedly with $N$, the pooled $\gamma$ test (`Q = 8.31`, `df = 5`, `p = 0.1401`) **cannot** establish unconditional protocol homogeneity. Below we report unconfounded **per-$N$** and **size-matched** tests and restrict our homogeneity statement accordingly.
+
+#### Per-Size Gap Exponent $\gamma$ (Primary Window $h \in [10^{-4}, 10^{-1.5}]$, $B_{\mathrm{boot}} = 2000$, $B_{\mathrm{perm}} = 10{,}000$)
+
+| Protocol | $N = 128$ ($\gamma \pm \mathrm{SE}$, $\chi^2/d$, KS) | $N = 256$ ($\gamma \pm \mathrm{SE}$, $\chi^2/d$, KS) | $N = 512$ ($\gamma \pm \mathrm{SE}$, $\chi^2/d$, KS) |
+|---|---:|---:|---:|
+| `orig_fast_100` | $0.3497 \pm 0.0111$ (`1.20`, `0.0091`) | $0.3614 \pm 0.0078$ (`0.94`, `0.0034`) | — |
+| `orig_fast_3000` | $0.3549 \pm 0.0099$ (`0.78`, `0.0091`) | $0.3713 \pm 0.0072$ (`0.97`, `0.0070`) | — |
+| `orig_slow_100` | $0.3558 \pm 0.0085$ (`0.65`, `0.0075`) | $0.3593 \pm 0.0075$ (`0.65`, `0.0033`) | — |
+| `orig_slow_3000` | $0.3566 \pm 0.0092$ (`1.29`, `0.0113`) | $0.3634 \pm 0.0072$ (`0.92`, `0.0046`) | $0.3751 \pm 0.0058$ (`1.19`, `0.0031`) |
+| `anneal_0565_slow` | **$0.3142 \pm 0.0095$** (`1.42`, `0.0078`) | $0.3557 \pm 0.0071$ (`0.62`, `0.0037`) | $0.3637 \pm 0.0043$ (`0.93`, `0.0061`) |
+| `overcomp_072_dec` | $0.3392 \pm 0.0110$ (`1.18`, `0.0130`) | $0.3561 \pm 0.0066$ (`1.14`, `0.0028`) | $0.3681 \pm 0.0045$ (`0.56`, `0.0021`) |
+| **All present** | **`Q = 15.07`, `df = 5`, `p = 0.0101`** (perm `p_Q = 0.0176`, LRT `G = 9.36`, `p_G = 0.0219`, `p_spread = 0.0374`) | `Q = 3.30`, `df = 5`, `p = 0.6544` (perm `p_Q = 0.6571`, LRT `G = 2.51`, `p_G = 0.6733`) | `Q = 2.51`, `df = 2`, `p = 0.2845` (perm `p_Q = 0.3088`, LRT `G = 2.04`, `p_G = 0.2696`) |
+| **Exact iso ($\Delta N_c = 0$)** | **`Q = 17.00`, `df = 5`, `p = 0.0045`** | `Q = 3.84`, `df = 5`, `p = 0.5728` | `Q = 1.02`, `df = 2`, `p = 0.6021` |
+| **Subsets** | `ORIG-4`: `Q = 0.26, p = 0.9673`; `NO-ANNEAL-5`: `Q = 1.93, p = 0.7479`; `COMMON-3`: `Q = 10.31, p = 0.0058` | `ORIG-4`: `Q = 1.54, p = 0.6732`; `NO-ANNEAL-5`: `Q = 2.62, p = 0.6235`; `COMMON-3`: `Q = 0.74, p = 0.6903` | — |
+
+Key findings from the stratified $\gamma$ analysis:
+- **Significant heterogeneity at $N = 128$:** All 6 protocols fail homogeneity (`Q = 15.07`, `df = 5`, `p = 0.0101`; permutation `p_Q = 0.0176`, `p_G = 0.0219`), persisting on exact-isostatic ($\Delta N_c = 0$) packings (`Q = 17.00`, `p = 0.0045`). It is driven by `anneal_0565_slow` ($\gamma = 0.3142 \pm 0.0095$), which sits **$-0.0404 \pm 0.0107$ ($z = -3.80$)** below the `ORIG-4` weighted mean (`0.3547 ± 0.0048`; individual `orig_*` range `0.3497–0.3566`). Removing `anneal_0565_slow` restores homogeneity (`Q = 1.93`, `df = 4`, `p = 0.7479`). Descriptively, at $N = 128$ `anneal_0565_slow` also exhibits the lowest `SS` contact fraction (`0.1419` vs `0.1490–0.1557`), highest `LL` fraction (`0.3678` vs `0.3480–0.3620`), highest buckler contact fraction (`0.2666` vs `0.2457–0.2526`), and smallest mean backbone (`n_nr = 120.3` vs `121.0–122.5`), alongside limited diffusion (`MSD/a^2 = 0.087`, no swaps). We do not claim a proven causal mechanism.
+- **Sharp contraction at $N = 256$ and $N = 512$ (primary window), with residual sensitivity noted:** Between $N = 128$ and $N = 256$, `anneal_0565_slow` jumps by $+0.0415 \pm 0.0119$ ($z = +3.49$), reducing `anneal_0565_slow - ORIG-4` to $-0.0083 \pm 0.0080$ ($z = -1.04$, `Q = 3.30`, `p = 0.6544`). At $N = 512$ (`3` protocols), `anneal_0565_slow - orig_slow_3000 = -0.0114 \pm 0.0072$ ($z = -1.58$, `Q = 2.51`, `p = 0.2845`; exact-isostatic `Q = 1.02`, `p = 0.6021`). However, `anneal_0565_slow` remains the lowest of the three `COMMON-3` protocols at every $N$, and at `N = 512` our uncertainty (`SE = 0.0043–0.0058`) cannot exclude a residual $\sim 0.01$ offset.
+- **Equal-size-mix pooled checks:** Pooling `COMMON-3` across equal mixes of $N \in \{128, 256, 512\}$ ($n = 192$ each) yields `Q = 6.74`, `df = 2`, **`p = 0.0344`** (`orig_slow_3000 = 0.3694 ± 0.0043`, `anneal_0565_slow = 0.3548 ± 0.0036`, `overcomp_072_dec = 0.3608 ± 0.0036`). Pooling `ALL-6` across $N \in \{128, 256\}$ ($n = 128$ each) yields `Q = 10.15`, `df = 5`, `p = 0.0710`. This directly confirms that unequal size mixing had artificially relaxed the original pooled $p$-value to `0.1401`.
+- **Per-size window sensitivity for $\gamma$ (`Q`, `p`-value; `anneal_0565_slow` in parentheses):**
+
+| Window | $N = 128$ (`df = 5`) | $N = 256$ (`df = 5`) | $N = 512$ (`df = 2`) |
+|---|---:|---:|---:|
+| `deep` $[10^{-4.5}, 10^{-2.0}]$ | `2.72`, `0.7427` (`0.2977`) | `4.50`, `0.4805` (`0.3413`) | **`8.98`, `0.0112`** (`0.3409`) |
+| `wide` $[10^{-4.5}, 10^{-1.5}]$ | `10.06`, `0.0737` (`0.3113`) | `2.20`, `0.8215` (`0.3472`) | `4.71`, `0.0947` (`0.3596`) |
+| `primary` $[10^{-4}, 10^{-1.5}]$ | **`15.07`, `0.0101`** (`0.3142`) | `3.30`, `0.6544` (`0.3557`) | `2.51`, `0.2845` (`0.3637`) |
+| `narrow` $[10^{-3.5}, 10^{-1.5}]$ | **`22.90`, `0.00035`** (`0.3093`) | `8.53`, `0.1293` (`0.3557`) | `1.89`, `0.3879` (`0.3703`) |
+| `high` $[10^{-4}, 10^{-1.0}]$ | **`11.97`, `0.0352`** (`0.3434`) | **`15.32`, `0.0091`** (`0.3676`) | **`27.66`, `9.8e-7`** (`0.3711`) |
+
+*(In `high`, upper-tail curvature toward the first peak enters, elevating $\chi^2/\mathrm{dof}$ to $1.32$–$1.51$ at $N=512$; in `deep`, $\chi^2/\mathrm{dof} \le 1.20$ at $N=512$, where `anneal_0565_slow = 0.3409 ± 0.0066` sits below `orig_slow_3000 = 0.3691 ± 0.0077` and `overcomp_072_dec = 0.3624 ± 0.0072`. Accordingly, we **restrict** our homogeneity claim: $\gamma$ is **not** unconditionally homogeneous across all 6 protocols and sizes at $N \le 512$.)*
+
+#### Per-Size Homogeneity for $\phi_J$ and Force Exponents ($\theta$)
+
+| Observable | $N = 128$ (`df = 5`) | $N = 256$ (`df = 5`) | $N = 512$ (`df = 2`) |
+|---|---:|---:|---:|
+| `phi_J` | `Q = 735.57`, `p = 1.0e-156` (sp `0.0117`) | `Q = 1066.55`, `p = 2.3e-228` (sp `0.0103`) | `Q = 738.93`, `p = 3.5e-161` (sp `0.0083`) |
+| `theta_all` | `Q = 0.71`, `p = 0.9822` | `Q = 2.82`, `p = 0.7275` | `Q = 5.92`, `p = 0.0518` |
+| `theta_ext` (`z >= 5`) | `Q = 0.88`, `p = 0.9718` | `Q = 7.96`, `p = 0.1585` | `Q = 2.77`, `p = 0.2504` |
+| `theta_buck` (conditional) | `Q = 3.45`, `p = 0.6309` | `Q = 4.18`, `p = 0.5241` | `Q = 3.47`, `p = 0.1766` |
+| `theta_bmin` (conditional, non-PL) | `Q = 4.07`, `p = 0.5392` | `Q = 8.36`, `p = 0.1377` | **`Q = 7.89`, `p = 0.0194`** |
+| `theta_e` (`P_r >= 0.05`) | `Q = 1.67`, `p = 0.8925` (wm `0.4129 ± 0.0185`) | — | — |
+| `theta_e` (`P_r >= 0.10`) | `Q = 0.82`, `p = 0.9758` (wm `0.4248 ± 0.0198`) | — | — |
+
+*(Note: at $N = 512$, `theta_all` exhibits borderline tension driven by `overcomp_072_dec = 0.0896 ± 0.0162` vs `orig_slow_3000 = 0.1336 ± 0.0166` and `anneal_0565_slow = 0.1407 ± 0.0163`, whereas `theta_ext(z >= 5)` remains homogeneous at all three sizes and linear-response `theta_e` at $N = 128$ is strongly homogeneous across all 6 protocols.)*
+
+#### Legacy Pooled-Across-Sizes Table (Retained for Provenance Only — Do Not Use Unstratified `gamma` for Homogeneity Claims)
+
+| Observable | Weighted Mean ± SE | Spread (max − min) | Cochran's `Q` (`df = 5`) | `p`-value |
 |---|---:|---:|---:|---:|
 | `phi_J` (`N = 256`) | 0.64482 ± 0.00013 | **0.01034** | **1066.55** | **`< 1e-200`** |
-| `gamma` (gaps) | 0.36087 ± 0.00183 | 0.01453 | 8.31 | **0.1401** |
-| `theta_all` (unfiltered) | 0.11854 ± 0.00582 | 0.04126 | 8.12 | **0.1495** |
-| `theta_ext` (`z >= 5`) | 0.35605 ± 0.00740 | 0.05169 | 5.45 | **0.3633** |
+| `gamma` (unequal $N$ mix) | 0.36087 ± 0.00183 | 0.01453 | 8.31 | 0.1401 *(confounded)* |
+| `theta_all` (unequal $N$ mix) | 0.11854 ± 0.00582 | 0.04126 | 8.12 | 0.1495 |
+| `theta_ext` (`z >= 5`, unequal $N$ mix) | 0.35605 ± 0.00740 | 0.05169 | 5.45 | 0.3633 |
 | `theta_buck` (conditional) | −0.05781 ± 0.00779 | 0.06094 | 7.96 | 0.1584 |
 | `theta_bmin` (conditional, non-PL) | −0.22688 ± 0.00684 | 0.07448 | 16.50 | 0.0056 |
-| `theta_e` (`P_r >= 0.05`, `N = 128`) | 0.4125 ± 0.0185 | 0.0699 | 1.64 | **0.8962** |
-| `theta_e` (`P_r >= 0.10`, `N = 128`) | 0.4245 ± 0.0198 | 0.0519 | 0.83 | **0.9750** |
+| `theta_e` (`P_r >= 0.05`, `N = 128`) | 0.4129 ± 0.0185 | 0.0699 | 1.67 | **0.8925** |
+| `theta_e` (`P_r >= 0.10`, `N = 128`) | 0.4248 ± 0.0198 | 0.0519 | 0.82 | **0.9758** |
 
 Restricting strictly to exact-isostatic packings (`delta_Nc == 0`, `781/960`) leaves every pooled estimate unchanged within `0.5 sigma`: `gamma = 0.36229 ± 0.00218`, `theta_all = 0.11954 ± 0.00740`, `theta_ext_z5 = 0.36079 ± 0.00865`.
 
@@ -173,12 +221,21 @@ Window sensitivity at `N = 512` gives `gamma` in `[0.3577, 0.3828]`: `deep [10^-
 9. **C. S. O'Hern, L. E. Silbert, A. J. Liu, and S. R. Nagel**, *Jamming at Zero Temperature and Zero Applied Stress: the Epitome of Disorder*, Phys. Rev. E **68**, 011306 (2003) (`arXiv:cond-mat/0304421`) — Establishes Point J, isostaticity, finite-size shifts, and the overcompressed quench protocol.
 10. **P. Charbonneau, E. I. Corwin, G. Parisi, and F. Zamponi**, *Universal Microstructure and Mechanical Stability of Jammed Packings*, Phys. Rev. Lett. **109**, 205501 (2012), DOI `10.1103/PhysRevLett.109.205501` — Numerical study of universal microstructure and marginal stability across $d$.
 11. **E. Bitzek, P. Koskinen, F. Gähler, M. Moseler, and P. Gumbsch**, *Structural Relaxation Made Simple*, Phys. Rev. Lett. **97**, 170201 (2006), DOI `10.1103/PhysRevLett.97.170201` — Introduces the FIRE minimization algorithm implemented in `data/solve_fixed.cpp.gz`.
+12. **E. DeGiuli, E. Lerner, C. Brito, and M. Wyart**, *Force distribution affects vibrational properties in hard-sphere glasses* (arXiv title: *The force distribution affects vibrational properties in hard sphere glasses*), Proc. Natl. Acad. Sci. U.S.A. **111** (48), 17054–17059 (2014), DOI `10.1073/pnas.1415298111` (`arXiv:1402.3834`) — Studies 50:50 bidisperse 1.4:1 spheres in 2D (event-driven hard-disk compression to $p = 10^{12}$, $\phi_c \approx 0.83$, compared with 2D shear jamming in Lerner et al. 2012 and 3D overdamped hard-sphere compression in Lerner et al. 2013) and 3D (FIRE quench/decompression of soft spheres to $z_c = 6$, up to $N = 8000$ in quad precision), measuring the unfiltered weak-force exponent $\theta_f = 0.17 \pm 0.02$ independently of preparation in 2D and 3D and deducing $\theta_e = 2\theta_f/(1-\theta_f) \approx 0.41$ under marginal-stability saturation (also reporting a slightly larger $\theta_f \approx 0.22$–$0.23$ for $N = 4000$ monodisperse 3D packings).
+13. **V. Babu and S. Sastry**, *Criticality and marginal stability of the shear jamming transition of frictionless soft spheres*, Phys. Rev. E **105**, L042901 (2022), DOI `10.1103/PhysRevE.105.L042901` (`arXiv:2201.09726`) — Studies 50:50 bidisperse 1.4:1 harmonic soft spheres in 2D and 3D, comparing exact single-self-stress ($N_{ss} = 1$) states prepared by isotropic compression ($\phi_j \approx 0.661$ in 3D) and athermal quasistatic shear jamming along $\phi_J < \phi < \phi_j$ ($\phi = 0.656, 0.658, 0.660$ in 3D; $\phi = 0.8485, 0.8499$ in 2D). Separating localized and extended contacts structurally via the $z = d + 1$ buckler criterion (Charbonneau et al. 2015), it finds cumulative force distributions $G(f/\langle f \rangle)$ consistent with the fullRSB values $\theta_e = 0.42311\ldots$ and $\theta_\ell = 0.17462\ldots$ identically for isotropic and shear jamming, while noting that 3D gaps are better described by $\gamma \approx 0.38$ (attributed to strong finite-size effects in $g(h)$ as in Charbonneau et al. 2021).
+
+### What This Submission Adds to DeGiuli et al. (2014) and Babu & Sastry (2022)
+
+1. **Forensic audit and replacement of the archived `PC-1875` (`fam11`) dataset:** Neither paper audits the archived `descend(7000)` Euler-timeout solver; we prove all `512/512` archived replicas are unjammed/sub-isostatic and release a converged, SHA-256- and tamper-verified `960`-packing replacement ensemble.
+2. **Direct linear-response measurement of $\theta_e$ (and quantification of structural-filter leakage):** DeGiuli et al. (2014) deduced $\theta_e \approx 0.41$ indirectly from unfiltered $\theta_f = 0.17 \pm 0.02$ by assuming saturation of Wyart's equalities, while Babu & Sastry (2022) separated contacts using the structural $z = d + 1$ buckler criterion on cumulative distributions. We invert the variable-volume rigidity matrix $M = [A \mid \mathbf{r}/\bar{r}]$ directly on `362` exact-isostatic 3D binary 1.4:1 packings (`131,264` contacts), identify `408` weak contacts ($f/\langle f_{\mathrm{nr}}\rangle < 0.1$) with $\min(z_i, z_j) \ge 5$ that remain localized ($P_r < 0.05$) — explaining the gap between structural $\theta_{\mathrm{ext}}(z \ge 5) = 0.3557$ and response-filtered $\theta_e = 0.4104$–$0.4244$ — and explicitly diagnose the non-power-law conditioning artifact in `buck`, `bmin`, and $P_r < c$ histograms ($\chi^2/\mathrm{dof} = 5.44, 12.99$).
+3. **Formal fixed-$N$, MLE-based homogeneity tests across six isotropic protocols:** Complementary to Babu & Sastry's higher-density ($\phi = 0.656$–$0.661$) isotropic-vs-shear comparison, we probe six isotropic protocols spanning $\phi_J = 0.636$–$0.651$ using bounded multinomial/continuous MLE, replica cluster-bootstrap SEs, and permutation tests stratified strictly by $N$. This exposes significant $N = 128$ heterogeneity in $\gamma$ (`anneal_0565_slow` lower by $0.040$, `Q = 15.07, p = 0.010`) and window-sensitive tension at $N = 512$ (`deep`, `high`), demonstrating that pooling across unequal $N$ mixes or relying on visual overlays can obscure finite-size protocol dependence in $g(h)$.
 
 ---
 
 ## 6. Explicit Limitations
 
 - **Open problem not closed:** Provides finite-$N$, $d = 3$ numerical evidence only; does **not** prove or refute protocol independence in the $N \to \infty$ or $d \to \infty$ limits, nor construct an admissible counterexample protocol.
+- **Finite-size protocol tension in $\gamma$ (restricted homogeneity claim):** At $N = 128$, `gamma` is significantly heterogeneous across the 6 protocols (`Q = 15.07`, `df = 5`, `p = 0.0101`; permutation `p_Q = 0.0176`), driven by `anneal_0565_slow` (`0.3142 ± 0.0095` vs `0.3497–0.3566` for the four `orig_*` protocols). While this deficit contracts sharply at $N = 256$ (`Q = 3.30, p = 0.6544`) and $N = 512$ (`Q = 2.51, p = 0.2845`) in the primary window, `anneal_0565_slow` stays lowest at every $N$, the `COMMON-3` size-matched pooled test remains significant (`Q = 6.74, p = 0.0344`), and `N = 512` retains window-sensitive tension in `deep` (`Q = 8.98, p = 0.0112`) and `high` (`Q = 27.66, p = 9.8e-7`). Our precision at $N = 512$ (`SE = 0.0043–0.0058`) cannot rule out a residual $\sim 0.01$ offset.
 - **Finite size:** $N \in \{128, 256, 512\}$ remains below the $N \ge 4096$–$16384$ regime needed to saturate $\gamma \to 0.41269$ and close the $0.044$ gap to the Wyart marginal-stability bound.
 - **Limited equilibration in `anneal_0565_slow` and `orig_*_100`:** `MSD / d_bar^2` equals `0.037–0.041` for `orig_*_100`, `0.087–0.094` for `anneal_0565_slow` (supercooled binary 1.4:1 without swaps), and `0.682–0.713` for `orig_*_3000`. Higher J-line densities (`phi_J > 0.66`) require longer equilibration or swap-MC-compatible polydisperse models.
 - **Response analysis restricted to `N = 128`:** Dense Gauss-Jordan inversion was run on `362` exact-isostatic `N = 128` packings; extending sparse linear-response solves to `N >= 1024` would sharpen $\theta_e$ and directly measure the localized exponent $\theta_\ell$ in the far weak-force tail ($f/\langle f \rangle < 10^{-3}$) free of the crossover above $0.03$.

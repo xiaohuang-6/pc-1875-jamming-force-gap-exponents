@@ -21,12 +21,13 @@ Self-contained, machine-verified **partial result** for Physics Commons problem 
 | `anneal_0565_slow` | 128/256/512 | 192 | 0.646296 / 0.647472 / 0.648447 | — | 5.967 / 5.987 / 5.995 | 148/192 | 0.047 / 0.035 / 0.026 | 0.3548 ± 0.0036 | 0.3631 ± 0.0141 | 0.3881 ± 0.0473 |
 | `overcomp_072_dec` | 128/256/512 | 192 | 0.647815 / 0.649738 / 0.650547 | — | 5.967 / 5.984 / 5.994 | 154/192 | 0.052 / 0.034 / 0.023 | 0.3607 ± 0.0035 | 0.3552 ± 0.0154 | 0.4105 ± 0.0439 |
 
-3. **Protocol Stability of Critical Exponents Despite `Delta phi_J = 0.0103` (`Q = 1066.55`):**
-   Homogeneity tests across all 6 protocols (`df = 5`) show no statistically significant protocol dependence in:
-   - gap exponent `gamma`: `Q = 8.31`, **`p = 0.1401`**, wmean `0.3609 ± 0.0018` (pooled all-960 `0.3613 ± 0.0019`, `chi2/dof = 2.15`, `KS = 0.0025`).
-   - unfiltered weak-force exponent `theta_all`: `Q = 8.12`, **`p = 0.1495`**, wmean `0.1185 ± 0.0058`.
-   - structural extended exponent `theta_ext(z>=5)`: `Q = 5.45`, **`p = 0.3633`**, wmean `0.3561 ± 0.0074`.
-   - **exact linear-response extended exponent `theta_e(P_r >= 0.05)`**: `Q = 1.64`, **`p = 0.8962`**, pooled **`0.4104 ± 0.0180`** (`95% CI [0.3740, 0.4456]`); at `P_r >= 0.10`, `Q = 0.83`, **`p = 0.9750`**, pooled **`0.4231 ± 0.0201`** (matching exact infinite-$d$ fullRSB `0.42311`!).
+3. **Size-Stratified Protocol Comparisons Despite `Delta phi_J = 0.0103` (`Q = 1066.55`):**
+   Because `orig_fast_100`, `orig_fast_3000`, and `orig_slow_100` contain only `N in {128, 256}` while the other 3 protocols also include `N = 512` (and `gamma` grows with `N`), the earlier pooled `gamma` test (`Q = 8.31`, `p = 0.1401`) confounded protocol with size mix and **cannot** support unconditional homogeneity across protocols. Stratified strictly by `N` (`B_boot = 2000`, `B_perm = 10,000`, primary window `h in [10^-4, 10^-1.5]`):
+   - **`gamma` at `N = 128` (6 protocols, `df = 5`):** **heterogeneous** — `Q = 15.07`, **`p = 0.0101`** (perm `p_Q = 0.0176`, LRT `p_G = 0.0219`; exact-isostatic `Q = 17.00, p = 0.0045`), driven by `anneal_0565_slow` (`0.3142 ± 0.0095`, `-0.0404 ± 0.0107` below `ORIG-4`'s `0.3497–0.3566`). Excluding `anneal_0565_slow` yields `Q = 1.93, p = 0.7479`.
+   - **`gamma` at `N = 256` (6 protocols, `df = 5`):** `Q = 3.30`, **`p = 0.6544`** (perm `p_Q = 0.6571`; `anneal_0565_slow = 0.3557 ± 0.0071`).
+   - **`gamma` at `N = 512` (3 protocols, `df = 2`):** `Q = 2.51`, **`p = 0.2845`** (perm `p_Q = 0.3088`; `orig_slow_3000 = 0.3751`, `anneal_0565_slow = 0.3637`, `overcomp_072_dec = 0.3681`), though `anneal_0565_slow` remains lowest in every size, size-matched `COMMON-3` pooled gives `Q = 6.74, p = 0.0344`, and `N = 512` retains window-sensitive tension in `deep [10^-4.5, 10^-2.0]` (`Q = 8.98, p = 0.0112`) and `high [10^-4, 10^-1.0]` (`Q = 27.66, p = 9.8e-7`). We therefore **restrict** our homogeneity claim and do not claim unconditional homogeneity of `gamma` at `N <= 512`.
+   - **Force exponents:** `theta_ext(z>=5)` is homogeneous at every `N` (`p = 0.9718, 0.1585, 0.2504`); `theta_all` gives `p = 0.9822, 0.7275, 0.0518`; **exact linear-response `theta_e(P_r >= 0.05)` at `N = 128`** gives `Q = 1.67`, **`p = 0.8925`** (pooled `0.4104 ± 0.0180`, `95% CI [0.3740, 0.4456]`), and at `P_r >= 0.10`, `Q = 0.82`, **`p = 0.9758`** (pooled `0.4231 ± 0.0201`, matching fullRSB `0.42311`).
+   - **Context relative to prior 1.4:1 binary studies:** DeGiuli, Lerner, Brito & Wyart (*PNAS* **111**, 17054, 2014; `arXiv:1402.3834`) already inferred $\theta_e \approx 0.41$ independent of preparation in 2D/3D from unfiltered $\theta_f = 0.17 \pm 0.02$ via marginal-stability saturation, and Babu & Sastry (*Phys. Rev. E* **105**, L042901, 2022; `arXiv:2201.09726`) compared isotropic ($\phi_j \approx 0.661$) and shear jamming ($\phi = 0.656$–$0.660$) using structural $z = d + 1$ buckler filtering. Our results add (i) forensic invalidation/replacement of the archived `PC-1875` dataset, (ii) direct variable-volume rigidity-matrix $P_r$ separation of $\theta_e$ (quantifying `408` weak $z \ge 5$ localized contacts and the `buck`/`bmin` conditioning artifact), and (iii) unconfounded fixed-$N$ MLE/permutation homogeneity tests across six lower-density isotropic protocols ($\phi_J = 0.636$–$0.651$).
 
 4. **Finite-Size Scaling & Marginal Stability Check:**
    Doubling $N$ drives $\gamma$ steadily upward while leaving $\theta$ nearly unchanged (`theta_all = 0.1170 -> 0.1173 -> 0.1196`; `theta_ext(z>=5) = 0.3593 -> 0.3479 -> 0.3617`):
@@ -38,12 +39,12 @@ Self-contained, machine-verified **partial result** for Physics Commons problem 
 PYTHONDONTWRITEBYTECODE=1 sh verify.sh
 ```
 
-Pure Python 3 standard library (`copy`, `gzip`, `hashlib`, `json`, `math`, `pathlib`, `statistics`, `sys`). Reproduces [`check_output.txt`](check_output.txt) byte-identically, including `9/9` fail-closed tamper tests rejected.
+Pure Python 3 standard library (`copy`, `gzip`, `hashlib`, `json`, `math`, `pathlib`, `statistics`, `sys`). Reproduces [`check_output.txt`](check_output.txt) byte-identically, including `10/10` fail-closed tamper tests rejected.
 
 ## Repository Contents
 
-- [`proof.md`](proof.md) — Complete technical report: exact model & lineage disclosure (`PC-4645` `#7327`), Euler-timeout forensic proof, FIRE + downward basin refinement, linear-response rigidity-matrix inversion, exponent MLE & cluster-bootstrap tables, window sensitivity, finite-size scaling, marginal stability, verified literature comparison, and explicit limitations.
-- [`verify.py`](verify.py) / [`verify.sh`](verify.sh) — Pure-stdlib verifier and 9 fail-closed tamper tests.
+- [`proof.md`](proof.md) — Complete technical report: exact model & lineage disclosure (`PC-4645` `#7327`), Euler-timeout forensic proof, FIRE + downward basin refinement, linear-response rigidity-matrix inversion, exponent MLE & cluster-bootstrap tables, per-size & size-matched homogeneity/permutation tests, window sensitivity, finite-size scaling, marginal stability, verified literature comparison (including `arXiv:1402.3834` and `arXiv:2201.09726`), and explicit limitations.
+- [`verify.py`](verify.py) / [`verify.sh`](verify.sh) — Pure-stdlib verifier and 10 fail-closed tamper tests.
 - [`check_output.txt`](check_output.txt) — Canonical deterministic verifier output.
 - [`summary.json`](summary.json) — Machine-readable summary of all audited metrics, fits, and tests.
 - [`log.md`](log.md) — Chronological audit, repair, run, and verification log.
